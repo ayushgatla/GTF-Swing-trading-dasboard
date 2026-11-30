@@ -1,0 +1,753 @@
+# MASTER DEVELOPMENT PROMPT: PERSONAL TRADING JOURNAL & MANAGEMENT SYSTEM
+
+Act as a senior full-stack engineer, software architect, database designer and UI/UX designer.
+
+Build a complete, production-quality, cloud-hosted **Personal Trading Journal and Trading Management System** specifically for an individual Indian equity swing trader.
+
+This is a real application, not a prototype or static dashboard. All buttons, forms, calculations, filters, charts, database operations and exports must work.
+
+The application will have exactly ONE user. Do not overengineer it for multiple users or enterprise-level scaling.
+
+---
+
+# 1. PROJECT OBJECTIVE
+
+Create a personal trading management platform that helps the user:
+
+- Discover and plan potential trades.
+- Record executed trades.
+- Maintain historical stock research.
+- Organize watchlists.
+- Maintain trading setups and strategies.
+- Calculate position sizes and risk.
+- Analyse trading performance.
+- Identify recurring trading mistakes.
+- Generate performance reports.
+- Improve trading discipline.
+
+Trading profile:
+
+- Market: Indian Equity Market (NSE/BSE).
+- Trading style: Swing Trading.
+- Strategy: Demand and Supply zones, GTF concepts.
+- Average trading frequency: 1–2 trades per month.
+- Primary problem: Identifying good setups but forgetting to track them or execute them.
+
+The system should prioritize trade planning, reminders within the application, historical tracking and post-trade analysis.
+
+Do not implement automatic trading or broker order execution.
+
+---
+
+# 2. TECHNOLOGY STACK
+
+Use the following technologies:
+
+Frontend:
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- shadcn/ui
+- Lucide Icons
+
+Backend and database:
+- Supabase
+- PostgreSQL
+- Supabase Authentication
+- Supabase Storage
+- Supabase Row Level Security
+
+Hosting:
+- Vercel for frontend.
+- Supabase for backend and database.
+
+Charts:
+- Recharts.
+
+Other libraries:
+- React Hook Form.
+- Zod for validation.
+- date-fns for date operations.
+- jsPDF for PDF generation.
+- SheetJS Community Edition for Excel exports.
+
+Use free-tier services wherever possible.
+
+Avoid paid APIs, paid SaaS dependencies and unnecessary infrastructure.
+
+Do not introduce:
+- Kubernetes.
+- Microservices.
+- Redis.
+- Multiple backend services.
+- Complex enterprise architecture.
+
+Keep the application modular and maintainable.
+
+---
+
+# 3. DESIGN AND USER EXPERIENCE
+
+Create a professional financial dashboard with a modern dark interface.
+
+Design inspiration:
+- TradingView.
+- Linear.
+- Modern portfolio analytics platforms.
+
+Visual guidelines:
+
+- Dark charcoal background.
+- Subtle borders.
+- Professional typography.
+- Green for profits.
+- Red for losses.
+- Muted secondary text.
+- Purple or blue accent colors.
+- Minimal unnecessary animations.
+- Smooth transitions.
+- Clean charts and tables.
+
+Avoid:
+- Excessive gradients.
+- Oversized cards.
+- Unnecessary glassmorphism.
+- Excessive rounded corners.
+- Cluttered layouts.
+- Generic AI-generated dashboard aesthetics.
+
+The application must be responsive on:
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+Create a collapsible left sidebar with:
+
+1. Dashboard
+2. Trade Journal
+3. Trade Planner
+4. Research Library
+5. Watchlists
+6. Analytics
+7. Mistake Tracker
+8. Setup Library
+9. Position Calculator
+10. Reports
+11. Settings
+
+Include a global search feature.
+
+---
+
+# 4. AUTHENTICATION
+
+Implement secure single-user authentication using Supabase Auth.
+
+Requirements:
+
+- Login page.
+- Logout functionality.
+- Protected routes.
+- Session persistence.
+- Password reset.
+- Secure database access using Row Level Security.
+
+Do not implement public registration.
+
+Use environment variables for all credentials.
+
+Never expose Supabase service-role keys in frontend code.
+
+---
+
+# 5. DASHBOARD
+
+Build a comprehensive trading dashboard.
+
+Display:
+
+- Total trades.
+- Winning trades.
+- Losing trades.
+- Win rate.
+- Gross profit.
+- Gross loss.
+- Net profit/loss.
+- Average risk-to-reward.
+- Average holding period.
+- Maximum drawdown.
+- Current open trades.
+- Closed trades.
+- Best trade.
+- Worst trade.
+
+Charts:
+
+1. Equity curve.
+2. Monthly profit/loss.
+3. Win/loss distribution.
+4. Sector-wise performance.
+5. Monthly returns.
+
+Add filters:
+- All time.
+- This month.
+- Last month.
+- Last 3 months.
+- Last 6 months.
+- This year.
+- Custom date range.
+
+All metrics must be calculated from actual database records.
+
+Do not use hardcoded demo statistics.
+
+Provide an attractive empty state when no trades exist.
+
+---
+
+# 6. TRADE JOURNAL
+
+Create a complete trade management module.
+
+Each trade should support:
+
+Basic information:
+- Stock name.
+- NSE/BSE symbol.
+- Sector.
+- Trade type: Long or Short.
+- Entry date.
+- Exit date.
+- Trade status: Planned, Open, Closed, Cancelled.
+
+Financial information:
+- Entry price.
+- Exit price.
+- Stop loss.
+- Target.
+- Quantity.
+- Capital invested.
+- Brokerage.
+- STT.
+- Exchange transaction charges.
+- GST.
+- SEBI charges.
+- Stamp duty.
+- Other charges.
+
+Automatically calculate:
+
+- Gross P/L.
+- Net P/L.
+- Risk percentage.
+- Reward percentage.
+- Risk-to-reward ratio.
+- Holding period.
+- Actual return percentage.
+- Planned versus actual performance.
+
+Trading calculations must correctly handle both long and short positions.
+
+For Indian equity delivery trades, support the relevant transaction charges as configurable inputs. Do not hardcode outdated brokerage or tax rates.
+
+Additional fields:
+- Trading setup.
+- Entry reason.
+- Exit reason.
+- Emotional state.
+- Notes.
+- Mistake tags.
+- Before-entry screenshots.
+- After-exit screenshots.
+
+Features:
+- Add trade.
+- Edit trade.
+- Delete trade with confirmation.
+- View trade details.
+- Search trades.
+- Filter trades.
+- Sort columns.
+- Upload multiple screenshots.
+- Preview attachments.
+
+Every record must persist in Supabase.
+
+---
+
+# 7. TRADE PLANNER
+
+This is one of the most important modules.
+
+The user frequently identifies good setups but forgets to track or execute them.
+
+Create a dedicated trade planning system.
+
+Each planned trade should contain:
+
+- Stock name.
+- Stock symbol.
+- Sector.
+- Planned entry.
+- Stop loss.
+- Target.
+- Demand zone.
+- Supply zone.
+- Expected entry date.
+- Setup type.
+- Reason for trade.
+- Technical observations.
+- Confidence score (1–10).
+- Risk percentage.
+- Risk-to-reward ratio.
+- Position size.
+
+Automatically calculate:
+- Risk per share.
+- Reward per share.
+- Risk-to-reward.
+- Maximum capital exposure.
+- Suggested quantity.
+
+Trade status:
+- Watching.
+- Waiting for entry.
+- Entry triggered.
+- Executed.
+- Invalidated.
+- Expired.
+
+Allow the user to convert an executed planned trade into a trade journal entry without entering all information again.
+
+Provide:
+- Upcoming setups.
+- Expiring setups.
+- Missed setups.
+- Triggered setups.
+
+Add a dashboard reminder for planned trades.
+
+---
+
+# 8. RESEARCH LIBRARY
+
+Create a historical research management system.
+
+Each stock should have multiple independent research entries.
+
+Example:
+
+TCS:
+- January Research.
+- March Research.
+- June Research.
+
+Never overwrite older research entries when new research is added.
+
+Each research entry should contain:
+
+- Stock name.
+- Symbol.
+- Research date.
+- Fundamental notes.
+- Technical notes.
+- Quarterly results.
+- Management commentary.
+- Sector outlook.
+- Future expectations.
+- Demand zones.
+- Supply zones.
+- Attachments.
+- Images.
+- PDF documents.
+
+Features:
+- Create research.
+- Edit research.
+- Search research.
+- Filter by stock.
+- Sort by date.
+- View historical research.
+- Upload attachments.
+- Preview PDFs and images.
+
+---
+
+# 9. WATCHLISTS
+
+Allow creation of multiple custom watchlists.
+
+Examples:
+- Demand Zone Stocks.
+- Banking.
+- Pharma.
+- IT.
+- High Volume.
+- Earnings Watch.
+
+Each watchlist should support:
+
+- Stock name.
+- Symbol.
+- Sector.
+- Current manually entered price.
+- Planned entry.
+- Target.
+- Stop loss.
+- Notes.
+- Added date.
+- Priority.
+
+Allow users to:
+- Create watchlists.
+- Rename watchlists.
+- Delete watchlists.
+- Add/remove stocks.
+- Move stocks between watchlists.
+
+Do not require a live stock market API in the initial version.
+
+---
+
+# 10. ANALYTICS
+
+Build a dedicated performance analysis section.
+
+Analytics should include:
+
+- Win rate by sector.
+- Win rate by setup.
+- Win rate by month.
+- Average holding period.
+- Average winning trade.
+- Average losing trade.
+- Profit factor.
+- Maximum drawdown.
+- Expectancy per trade.
+- Best performing sector.
+- Worst performing sector.
+- Best performing setup.
+- Worst performing setup.
+
+Trading mistake analytics:
+
+- Most common mistakes.
+- Financial impact of each mistake.
+- Number of trades associated with each mistake.
+- Mistake frequency over time.
+
+Allow filters by:
+- Date.
+- Sector.
+- Setup.
+- Trade type.
+- Winning/losing trades.
+
+Use interactive charts and tables.
+
+Only show conclusions supported by actual trade data.
+
+---
+
+# 11. MISTAKE TRACKER
+
+Create predefined mistake categories:
+
+- FOMO.
+- Early Entry.
+- Late Entry.
+- Didn't Follow Plan.
+- Overtrading.
+- No Confirmation.
+- Wrong Stop Loss.
+- Emotional Exit.
+- Premature Exit.
+- Poor Risk Management.
+- Other.
+
+Allow multiple mistakes per trade.
+
+Provide:
+- Mistake frequency.
+- Total losses associated with mistakes.
+- Most expensive mistakes.
+- Mistake trends.
+
+Allow custom mistake categories.
+
+---
+
+# 12. SETUP LIBRARY
+
+Create a library of trading strategies.
+
+Each setup should contain:
+
+- Setup name.
+- Strategy description.
+- Entry rules.
+- Exit rules.
+- Stop-loss rules.
+- Risk management rules.
+- Images.
+- Example trades.
+- Personal notes.
+
+Automatically calculate setup statistics using linked trades:
+
+- Number of trades.
+- Win rate.
+- Average profit.
+- Average loss.
+- Average risk-to-reward.
+- Net P/L.
+
+---
+
+# 13. POSITION SIZE CALCULATOR
+
+Create a standalone position calculator.
+
+Inputs:
+
+- Total trading capital.
+- Risk percentage.
+- Entry price.
+- Stop-loss price.
+- Target price.
+
+Automatically calculate:
+
+- Maximum monetary risk.
+- Risk per share.
+- Reward per share.
+- Suggested quantity.
+- Total position value.
+- Expected profit.
+- Potential loss.
+- Risk-to-reward ratio.
+
+Support long and short trades.
+
+Include a clear warning if the position value exceeds available capital.
+
+Round quantity down to whole shares.
+
+Never recommend a position size that exceeds the user's available capital.
+
+---
+
+# 14. REPORTS
+
+Generate performance reports for:
+
+- Monthly.
+- Quarterly.
+- Yearly.
+- Custom date ranges.
+
+Reports should include:
+
+- Total trades.
+- Winning trades.
+- Losing trades.
+- Net profit/loss.
+- Win rate.
+- Profit factor.
+- Average risk-to-reward.
+- Best trades.
+- Worst trades.
+- Sector performance.
+- Trading mistakes.
+- Equity curve.
+
+Allow export to:
+
+- PDF.
+- Excel (.xlsx).
+- CSV.
+
+Reports must use real database information.
+
+---
+
+# 15. DATABASE DESIGN
+
+Design a normalized PostgreSQL schema.
+
+Create tables for:
+
+- profiles
+- trades
+- planned_trades
+- research_entries
+- watchlists
+- watchlist_stocks
+- setups
+- mistakes
+- trade_mistakes
+- attachments
+- trading_notes
+
+Use:
+- Primary keys.
+- Foreign keys.
+- Appropriate indexes.
+- Timestamps.
+- Constraints.
+- Numeric data types for financial values.
+
+Use migrations to create the database schema.
+
+Configure Supabase Storage buckets for:
+- Trade screenshots.
+- Research documents.
+- Setup images.
+
+Use Row Level Security to restrict access to the authorized user.
+
+Do not store uploaded files directly as binary data inside PostgreSQL.
+
+---
+
+# 16. BACKUP AND RESTORE
+
+This is mandatory.
+
+Implement:
+
+- Export all records to JSON.
+- Export financial data to CSV.
+- Download attachments.
+- Restore database data from a valid backup.
+- Validate imported data before restoration.
+- Prevent accidental duplicate imports.
+- Provide backup timestamps.
+
+Make it possible to migrate away from Supabase without losing trading history.
+
+---
+
+# 17. FUTURE AI ARCHITECTURE
+
+Do not implement expensive AI functionality now.
+
+However, structure the code so future AI features can be added.
+
+Possible future capabilities:
+
+- AI analysis of recurring trading mistakes.
+- Winning trade pattern discovery.
+- Research note summarization.
+- Post-trade reviews.
+- Trading discipline analysis.
+- Stock scanning for demand-zone proximity.
+
+Keep analytical calculations deterministic and separate from any future AI-generated commentary.
+
+Do not allow AI to execute trades or make unsupported financial claims.
+
+---
+
+# 18. IMPORTANT ENGINEERING REQUIREMENTS
+
+These requirements are mandatory:
+
+1. Build a working application, not a collection of static screens.
+2. Use reusable React components.
+3. Keep business logic separate from UI components.
+4. Use TypeScript types consistently.
+5. Validate every form.
+6. Handle database errors properly.
+7. Show loading states.
+8. Show success and failure notifications.
+9. Implement responsive layouts.
+10. Protect routes.
+11. Avoid hardcoded financial statistics.
+12. Avoid fake API integrations.
+13. Never expose private API keys.
+14. Make all CRUD operations functional.
+15. Use database transactions where necessary.
+16. Ensure calculations are accurate.
+17. Provide useful empty states.
+18. Add confirmation before destructive actions.
+
+Use Indian financial formatting:
+
+- Currency: INR (₹).
+- Number formatting: Indian numbering system.
+- Dates: DD/MM/YYYY.
+- Exchange: NSE/BSE.
+
+---
+
+# 19. DEVELOPMENT WORKFLOW
+
+Do not attempt to generate the entire application in one uncontrolled operation.
+
+Follow these phases:
+
+PHASE 1:
+- Initialize the project.
+- Configure React, TypeScript and Tailwind.
+- Configure Supabase.
+- Design database schema.
+- Implement authentication.
+- Build application layout.
+
+PHASE 2:
+- Trade journal.
+- Trade planner.
+- Position calculator.
+- Watchlists.
+
+PHASE 3:
+- Research library.
+- Setup library.
+- Mistake tracker.
+- File uploads.
+
+PHASE 4:
+- Dashboard.
+- Analytics.
+- Reports.
+- Export functionality.
+
+PHASE 5:
+- Backup and restore.
+- Security review.
+- Calculation testing.
+- Responsive testing.
+- Deployment.
+
+At the end of every phase:
+
+- Verify that the application builds.
+- Test implemented functionality.
+- Fix errors before proceeding.
+- Document completed functionality.
+- List remaining work.
+
+Do not silently skip unfinished features.
+
+---
+
+# 20. FIRST ACTION
+
+Before writing application code:
+
+1. Analyse the complete requirements.
+2. Propose the folder structure.
+3. Design the PostgreSQL schema and relationships.
+4. Define financial calculation formulas.
+5. Identify Supabase configuration requirements.
+6. Present the implementation plan.
+
+Then begin Phase 1.
+
+If Supabase credentials are unavailable, create the required integration structure and clearly explain what configuration is needed. Never fabricate credentials or pretend the database is connected.
+
+The final result should be a polished, reliable, fully functional personal trading management application that can be deployed using free-tier cloud services.
