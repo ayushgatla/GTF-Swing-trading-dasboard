@@ -337,7 +337,7 @@ export const dataService = {
       charges: trade.charges
     });
 
-    const id = trade.id || `trade_${Date.now()}`;
+    const id = trade.id || `trade_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
     const createdAt = trade.createdAt || new Date().toISOString();
     const updatedAt = new Date().toISOString();
 
@@ -430,6 +430,120 @@ export const dataService = {
     }
     setLocal(STORAGE_KEYS.TRADES, trades);
     return fullTrade;
+  },
+
+  async saveTradesBatch(tradesList: (Partial<Trade> & { stockName: string; symbol: string })[]): Promise<Trade[]> {
+    if (tradesList.length === 0) return [];
+
+    const fullTrades: Trade[] = tradesList.map((trade, idx) => {
+      const metrics = calculateTradeMetrics({
+        tradeType: trade.tradeType || 'LONG',
+        entryPrice: Number(trade.entryPrice) || 0,
+        exitPrice: trade.exitPrice ? Number(trade.exitPrice) : undefined,
+        stopLoss: Number(trade.stopLoss) || 0,
+        target: Number(trade.target) || 0,
+        quantity: Number(trade.quantity) || 1,
+        entryDate: trade.entryDate || new Date().toISOString().split('T')[0],
+        exitDate: trade.exitDate,
+        charges: trade.charges
+      });
+
+      const id = trade.id || `trade_${Date.now()}_${idx}_${Math.random().toString(36).substring(2, 8)}`;
+      const createdAt = trade.createdAt || new Date().toISOString();
+      const updatedAt = new Date().toISOString();
+
+      return {
+        id,
+        stockName: trade.stockName,
+        symbol: trade.symbol.toUpperCase(),
+        sector: trade.sector || 'EQUITY',
+        tradeType: trade.tradeType || 'LONG',
+        status: trade.status || (trade.exitPrice ? 'CLOSED' : 'OPEN'),
+        entryDate: trade.entryDate || new Date().toISOString().split('T')[0],
+        exitDate: trade.exitDate,
+        entryPrice: Number(trade.entryPrice),
+        exitPrice: trade.exitPrice ? Number(trade.exitPrice) : undefined,
+        stopLoss: Number(trade.stopLoss),
+        target: Number(trade.target),
+        quantity: Number(trade.quantity),
+        capitalInvested: metrics.capitalInvested,
+        charges: metrics.charges,
+        grossPl: metrics.grossPl,
+        netPl: metrics.netPl,
+        riskPercentage: metrics.riskPercentage,
+        rewardPercentage: metrics.rewardPercentage,
+        rrRatio: metrics.rrRatio,
+        holdingDays: metrics.holdingDays,
+        returnPercentage: metrics.returnPercentage,
+        setupId: trade.setupId,
+        setupName: trade.setupName,
+        entryReason: trade.entryReason,
+        exitReason: trade.exitReason,
+        emotionalState: trade.emotionalState,
+        notes: trade.notes,
+        tags: trade.tags || [],
+        mistakeIds: trade.mistakeIds || [],
+        beforeScreenshots: trade.beforeScreenshots || [],
+        afterScreenshots: trade.afterScreenshots || [],
+        createdAt,
+        updatedAt
+      };
+    });
+
+    if (isSupabaseConfigured && supabase) {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const payload = fullTrades.map((t) => ({
+          id: t.id,
+          user_id: user.id,
+          stock_name: t.stockName,
+          symbol: t.symbol,
+          sector: t.sector,
+          trade_type: t.tradeType,
+          status: t.status,
+          entry_date: t.entryDate,
+          exit_date: t.exitDate || null,
+          entry_price: t.entryPrice,
+          exit_price: t.exitPrice || null,
+          stop_loss: t.stopLoss,
+          target: t.target,
+          quantity: t.quantity,
+          capital_invested: t.capitalInvested,
+          charges: t.charges.totalCharges,
+          gross_pl: t.grossPl,
+          net_pl: t.netPl,
+          risk_percentage: t.riskPercentage,
+          reward_percentage: t.rewardPercentage,
+          rr_ratio: t.rrRatio,
+          holding_days: t.holdingDays,
+          return_percentage: t.returnPercentage,
+          setup_id: t.setupId || null,
+          setup_name: t.setupName || null,
+          entry_reason: t.entryReason || null,
+          exit_reason: t.exitReason || null,
+          emotional_state: t.emotionalState || null,
+          notes: t.notes || null,
+          tags: t.tags,
+          mistake_ids: t.mistakeIds,
+          before_screenshots: t.beforeScreenshots,
+          after_screenshots: t.afterScreenshots,
+          created_at: t.createdAt,
+          updated_at: t.updatedAt
+        }));
+
+        const { error } = await supabase.from('trades').upsert(payload);
+        if (error) {
+          console.error('Supabase batch upsert error:', error);
+        }
+      }
+    }
+
+    const currentTrades = await this.getTrades();
+    const idSet = new Set(fullTrades.map((t) => t.id));
+    const merged = [...fullTrades, ...currentTrades.filter((t) => !idSet.has(t.id))];
+    setLocal(STORAGE_KEYS.TRADES, merged);
+
+    return fullTrades;
   },
 
   async deleteTrade(id: string): Promise<void> {

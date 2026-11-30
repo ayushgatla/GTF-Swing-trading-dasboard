@@ -49,7 +49,7 @@ export function normalizeDate(raw: any): string {
     return `${year}-${month}-${day}`;
   }
 
-  // DD MMM YYYY (e.g. 15 Aug 2023 or 15-Aug-2023)
+  // Handle DD-MMM-YYYY (e.g. 15-Aug-2023 or 15 Aug 2023)
   const parsed = Date.parse(str);
   if (!isNaN(parsed)) {
     const d = new Date(parsed);
@@ -86,9 +86,8 @@ export function extractSymbolAndName(rawName: string, rawSymbol?: string): { sto
   let symbol = (rawSymbol || '').trim().toUpperCase();
 
   if (!symbol) {
-    // If rawName looks like "RELIANCE - Equity" or "TCS (NSE)"
+    // If rawName looks like "RELIANCE - Equity" or "TCS (NSE)" or "Tata Motors Ltd"
     const cleaned = stockName.replace(/\(.*?\)/g, '').replace(/[-_].*$/, '').trim();
-    // Use first word if uppercase ticker, or generate from uppercase letters
     const words = cleaned.split(/\s+/);
     if (words.length === 1) {
       symbol = words[0].toUpperCase();
@@ -105,50 +104,30 @@ export function extractSymbolAndName(rawName: string, rawSymbol?: string): { sto
 }
 
 /**
- * Parses file ArrayBuffer / string and returns list of candidate trades
+ * Parses raw 2D array of rows from a single worksheet
  */
-export async function parseGrowwFile(file: File): Promise<{
-  trades: ParsedGrowwTrade[];
-  reportType: 'PL_REPORT' | 'ORDERS_LEDGER' | 'GENERIC_TRADES';
-  errors: string[];
-}> {
-  const data = await file.arrayBuffer();
-  const workbook = XLSX.read(data, { type: 'array' });
-  const errors: string[] = [];
-
-  // Pick first worksheet or one named 'P&L' / 'Transactions' / 'Trades'
-  const sheetName =
-    workbook.SheetNames.find((s) => /p&l|profit|trades|orders|transactions/i.test(s)) ||
-    workbook.SheetNames[0];
-
-  if (!sheetName) {
-    return { trades: [], reportType: 'GENERIC_TRADES', errors: ['No readable worksheets found in file.'] };
+function parseWorksheetRows(rawRows: any[][]): { trades: ParsedGrowwTrade[]; reportType: 'PL_REPORT' | 'ORDERS_LEDGER' | 'GENERIC_TRADES' } {
+  if (!rawRows || rawRows.length < 2) {
+    return { trades: [], reportType: 'GENERIC_TRADES' };
   }
 
-  const sheet = workbook.Sheets[sheetName];
-  // Parse rows as raw array of arrays to find header row dynamically
-  const rawRows: any[][] = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+  // Stock keywords to find header row
+  const stockKeywords = ['stock', 'scrip', 'symbol', 'company', 'security', 'instrument', 'isin', 'particulars'];
+  const priceKeywords = ['buy', 'sell', 'cost', 'sale', 'price', 'rate', 'qty', 'quantity', 'p&l', 'gain', 'profit', 'units', 'value', 'amount'];
 
-  if (!rawRows || rawRows.length === 0) {
-    return { trades: [], reportType: 'GENERIC_TRADES', errors: ['The uploaded file is empty.'] };
-  }
-
-  // Find header row: look for row containing 'stock' or 'symbol' or 'isin' or 'buy'
   let headerIndex = -1;
-  for (let i = 0; i < Math.min(rawRows.length, 25); i++) {
-    const rowStr = (rawRows[i] || []).map((c) => String(c).toLowerCase()).join(' ');
-    if (
-      (rowStr.includes('stock') || rowStr.includes('symbol') || rowStr.includes('company')) &&
-      (rowStr.includes('buy') || rowStr.includes('price') || rowStr.includes('qty') || rowStr.includes('quantity'))
-    ) {
+  for (let i = 0; i < Math.min(rawRows.length, 50); i++) {
+    const rowStr = (rawRows[i] || []).map((c) => String(c || '').toLowerCase()).join(' ');
+    const hasStock = stockKeywords.some((k) => rowStr.includes(k));
+    const hasPrice = priceKeywords.some((k) => rowStr.includes(k));
+    if (hasStock && hasPrice) {
       headerIndex = i;
       break;
     }
   }
 
   if (headerIndex === -1) {
-    // Fallback: search for any row with at least 3 non-empty string cells
-    for (let i = 0; i < Math.min(rawRows.length, 10); i++) {
+    for (let i = 0; i < Math.min(rawRows.length, 15); i++) {
       if (rawRows[i] && rawRows[i].filter((c) => typeof c === 'string' && c.trim().length > 0).length >= 3) {
         headerIndex = i;
         break;
@@ -160,26 +139,37 @@ export async function parseGrowwFile(file: File): Promise<{
 
   const headers = (rawRows[headerIndex] || []).map((h) => String(h || '').trim().toLowerCase());
 
-  // Helper to find column index matching multiple possible variants
   const getCol = (variants: string[]): number => {
     return headers.findIndex((h) => variants.some((v) => h.includes(v.toLowerCase())));
   };
 
-  const colStockName = getCol(['stock name', 'company', 'security', 'stock', 'scrip']);
-  const colSymbol = getCol(['symbol', 'ticker', 'trading symbol', 'scrip code', 'isin']);
-  const colQty = getCol(['quantity', 'qty', 'shares', 'units']);
-  
+  const colStockName = getCol([
+    'scrip name',
+    'stock name',
+    'company name',
+    'security name',
+    'instrument name',
+    'scrip',
+    'stock',
+    'company',
+    'security',
+    'instrument',
+    'particulars'
+  ]);
+  const colSymbol = getCol(['symbol', 'trading symbol', 'ticker', 'scrip code', 'isin']);
+  const colQty = getCol(['quantity', 'qty', 'shares', 'units', 'no. of shares', 'volume']);
+
   // P&L Format columns
-  const colBuyDate = getCol(['buy date', 'purchase date', 'opening date', 'entry date']);
-  const colBuyPrice = getCol(['buy price', 'buy rate', 'purchase price', 'avg buy price', 'buy avg']);
-  const colSellDate = getCol(['sell date', 'exit date', 'sale date', 'closing date']);
-  const colSellPrice = getCol(['sell price', 'sell rate', 'sale price', 'avg sell price', 'sell avg']);
-  const colRealisedPl = getCol(['realised p&l', 'realized p&l', 'net p&l', 'gross p&l', 'p&l', 'profit/loss']);
+  const colBuyDate = getCol(['buy date', 'purchase date', 'opening date', 'entry date', 'date of purchase', 'buy dt', 'trade date', 'date']);
+  const colBuyPrice = getCol(['buy price', 'cost price', 'buy rate', 'purchase price', 'avg buy price', 'buy avg', 'acquisition cost', 'buy cost', 'rate']);
+  const colSellDate = getCol(['sell date', 'exit date', 'sale date', 'closing date', 'date of sale', 'sell dt']);
+  const colSellPrice = getCol(['sell price', 'sale price', 'sell rate', 'avg sell price', 'sell avg', 'transfer price', 'redemption price', 'sale rate']);
+  const colRealisedPl = getCol(['realised p&l', 'realized p&l', 'capital gain', 'gain', 'net p&l', 'gross p&l', 'p&l', 'profit/loss', 'profit / loss', 'realized profit', 'pnl']);
 
   // Order ledger format columns
-  const colOrderType = getCol(['type', 'order type', 'action', 'buy/sell', 'transaction type']);
-  const colOrderDate = getCol(['date', 'order date', 'execution date', 'trade date']);
-  const colOrderPrice = getCol(['price', 'execution price', 'trade price', 'avg. price', 'rate']);
+  const colOrderType = getCol(['type', 'order type', 'action', 'buy/sell', 'transaction type', 'trans type']);
+  const colOrderDate = getCol(['date', 'order date', 'execution date', 'trade date', 'order timestamp']);
+  const colOrderPrice = getCol(['price', 'execution price', 'trade price', 'avg. price', 'rate', 'order price']);
 
   const parsedTrades: ParsedGrowwTrade[] = [];
 
@@ -193,8 +183,13 @@ export async function parseGrowwFile(file: File): Promise<{
       const rawSym = colSymbol !== -1 ? String(row[colSymbol] || '') : '';
       if (!rawName && !rawSym) continue;
 
+      // Ignore summary totals rows like "Total", "Grand Total", "STCG Total", etc.
+      if (/total|grand|subtotal|summary/i.test(rawName) || /total|grand|subtotal|summary/i.test(rawSym)) {
+        continue;
+      }
+
       const { stockName, symbol } = extractSymbolAndName(rawName, rawSym);
-      const quantity = Math.abs(cleanNumber(row[colQty]));
+      const quantity = Math.abs(cleanNumber(colQty !== -1 ? row[colQty] : 1));
       const entryPrice = cleanNumber(row[colBuyPrice]);
       const exitPrice = colSellPrice !== -1 ? cleanNumber(row[colSellPrice]) : 0;
       const entryDate = colBuyDate !== -1 ? normalizeDate(row[colBuyDate]) : new Date().toISOString().split('T')[0];
@@ -232,11 +227,9 @@ export async function parseGrowwFile(file: File): Promise<{
       });
     }
 
-    return {
-      trades: parsedTrades,
-      reportType: 'PL_REPORT',
-      errors
-    };
+    if (parsedTrades.length > 0) {
+      return { trades: parsedTrades, reportType: 'PL_REPORT' };
+    }
   }
 
   // Branch 2: Groww Order History / Ledger format (FIFO matching of BUYS & SELLS)
@@ -260,10 +253,14 @@ export async function parseGrowwFile(file: File): Promise<{
       const rawSym = colSymbol !== -1 ? String(row[colSymbol] || '') : '';
       if (!rawName && !rawSym) continue;
 
+      if (/total|grand|subtotal/i.test(rawName) || /total|grand|subtotal/i.test(rawSym)) {
+        continue;
+      }
+
       const { stockName, symbol } = extractSymbolAndName(rawName, rawSym);
       const rawType = String(row[colOrderType] || '').toUpperCase();
       const type: 'BUY' | 'SELL' = rawType.includes('SELL') ? 'SELL' : 'BUY';
-      const quantity = Math.abs(cleanNumber(row[colQty]));
+      const quantity = Math.abs(cleanNumber(colQty !== -1 ? row[colQty] : 1));
       const price = cleanNumber(row[colOrderPrice]);
       const date = colOrderDate !== -1 ? normalizeDate(row[colOrderDate]) : new Date().toISOString().split('T')[0];
 
@@ -272,100 +269,150 @@ export async function parseGrowwFile(file: File): Promise<{
       }
     }
 
-    // Sort executions chronologically
-    executions.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    if (executions.length > 0) {
+      executions.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
-    // Group executions by symbol and match FIFO
-    const stockMap = new Map<string, Execution[]>();
-    executions.forEach((ex) => {
-      const list = stockMap.get(ex.symbol) || [];
-      list.push(ex);
-      stockMap.set(ex.symbol, list);
-    });
+      const stockMap = new Map<string, Execution[]>();
+      executions.forEach((ex) => {
+        const list = stockMap.get(ex.symbol) || [];
+        list.push(ex);
+        stockMap.set(ex.symbol, list);
+      });
 
-    stockMap.forEach((execList, sym) => {
-      const buyQueue: { quantity: number; price: number; date: string; stockName: string }[] = [];
+      stockMap.forEach((execList, sym) => {
+        const buyQueue: { quantity: number; price: number; date: string; stockName: string }[] = [];
 
-      execList.forEach((ex) => {
-        if (ex.type === 'BUY') {
-          buyQueue.push({ quantity: ex.quantity, price: ex.price, date: ex.date, stockName: ex.stockName });
-        } else if (ex.type === 'SELL') {
-          let sellQtyRemaining = ex.quantity;
+        execList.forEach((ex) => {
+          if (ex.type === 'BUY') {
+            buyQueue.push({ quantity: ex.quantity, price: ex.price, date: ex.date, stockName: ex.stockName });
+          } else if (ex.type === 'SELL') {
+            let sellQtyRemaining = ex.quantity;
 
-          while (sellQtyRemaining > 0 && buyQueue.length > 0) {
-            const firstBuy = buyQueue[0];
-            const matchedQty = Math.min(firstBuy.quantity, sellQtyRemaining);
+            while (sellQtyRemaining > 0 && buyQueue.length > 0) {
+              const firstBuy = buyQueue[0];
+              const matchedQty = Math.min(firstBuy.quantity, sellQtyRemaining);
 
+              const calcs = calculateTradeMetrics({
+                entryPrice: firstBuy.price,
+                exitPrice: ex.price,
+                stopLoss: Math.round(firstBuy.price * 0.95 * 100) / 100,
+                target: ex.price || Math.round(firstBuy.price * 1.10 * 100) / 100,
+                quantity: matchedQty,
+                entryDate: firstBuy.date,
+                exitDate: ex.date,
+                tradeType: 'LONG'
+              });
+
+              parsedTrades.push({
+                stockName: ex.stockName || firstBuy.stockName,
+                symbol: sym,
+                quantity: matchedQty,
+                entryDate: firstBuy.date,
+                entryPrice: firstBuy.price,
+                exitDate: ex.date,
+                exitPrice: ex.price,
+                netPl: calcs.netPl,
+                holdingDays: calcs.holdingDays,
+                returnPercentage: calcs.returnPercentage,
+                tradeType: 'LONG',
+                status: 'CLOSED'
+              });
+
+              firstBuy.quantity -= matchedQty;
+              sellQtyRemaining -= matchedQty;
+
+              if (firstBuy.quantity <= 0) {
+                buyQueue.shift();
+              }
+            }
+          }
+        });
+
+        // Remaining open positions in buyQueue
+        buyQueue.forEach((openBuy) => {
+          if (openBuy.quantity > 0) {
             const calcs = calculateTradeMetrics({
-              entryPrice: firstBuy.price,
-              exitPrice: ex.price,
-              stopLoss: Math.round(firstBuy.price * 0.95 * 100) / 100,
-              target: ex.price || Math.round(firstBuy.price * 1.10 * 100) / 100,
-              quantity: matchedQty,
-              entryDate: firstBuy.date,
-              exitDate: ex.date,
+              entryPrice: openBuy.price,
+              exitPrice: openBuy.price,
+              stopLoss: Math.round(openBuy.price * 0.95 * 100) / 100,
+              target: Math.round(openBuy.price * 1.10 * 100) / 100,
+              quantity: openBuy.quantity,
+              entryDate: openBuy.date,
               tradeType: 'LONG'
             });
 
             parsedTrades.push({
-              stockName: ex.stockName || firstBuy.stockName,
+              stockName: openBuy.stockName,
               symbol: sym,
-              quantity: matchedQty,
-              entryDate: firstBuy.date,
-              entryPrice: firstBuy.price,
-              exitDate: ex.date,
-              exitPrice: ex.price,
-              netPl: calcs.netPl,
-              holdingDays: calcs.holdingDays,
-              returnPercentage: calcs.returnPercentage,
+              quantity: openBuy.quantity,
+              entryDate: openBuy.date,
+              entryPrice: openBuy.price,
+              exitDate: '',
+              exitPrice: 0,
+              netPl: 0,
+              holdingDays: 0,
+              returnPercentage: 0,
               tradeType: 'LONG',
-              status: 'CLOSED'
+              status: 'OPEN'
             });
-
-            firstBuy.quantity -= matchedQty;
-            sellQtyRemaining -= matchedQty;
-
-            if (firstBuy.quantity <= 0) {
-              buyQueue.shift();
-            }
           }
-        }
+        });
       });
 
-      // Remaining open positions in buyQueue
-      buyQueue.forEach((openBuy) => {
-        if (openBuy.quantity > 0) {
-          const calcs = calculateTradeMetrics({
-            entryPrice: openBuy.price,
-            exitPrice: openBuy.price,
-            stopLoss: Math.round(openBuy.price * 0.95 * 100) / 100,
-            target: Math.round(openBuy.price * 1.10 * 100) / 100,
-            quantity: openBuy.quantity,
-            entryDate: openBuy.date,
-            tradeType: 'LONG'
-          });
+      return { trades: parsedTrades, reportType: 'ORDERS_LEDGER' };
+    }
+  }
 
-          parsedTrades.push({
-            stockName: openBuy.stockName,
-            symbol: sym,
-            quantity: openBuy.quantity,
-            entryDate: openBuy.date,
-            entryPrice: openBuy.price,
-            exitDate: '',
-            exitPrice: 0,
-            netPl: 0,
-            holdingDays: 0,
-            returnPercentage: 0,
-            tradeType: 'LONG',
-            status: 'OPEN'
-          });
-        }
-      });
-    });
+  return { trades: [], reportType: 'GENERIC_TRADES' };
+}
 
+/**
+ * Parses file ArrayBuffer / string and returns list of candidate trades across all worksheets
+ */
+export async function parseGrowwFile(file: File): Promise<{
+  trades: ParsedGrowwTrade[];
+  reportType: 'PL_REPORT' | 'ORDERS_LEDGER' | 'GENERIC_TRADES';
+  errors: string[];
+}> {
+  const data = await file.arrayBuffer();
+  const workbook = XLSX.read(data, { type: 'array' });
+  const errors: string[] = [];
+
+  if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
+    return { trades: [], reportType: 'GENERIC_TRADES', errors: ['No readable worksheets found in file.'] };
+  }
+
+  // Sort worksheets: priority to equity/stocks/delivery/trades, push summary/disclaimer to end
+  const priorityRegex = /equity|stock|delivery|scrip|trade|order|transaction/i;
+  const deprioritizeRegex = /summary|disclaimer|overview|instruction|tax summary/i;
+
+  const sortedSheetNames = [...workbook.SheetNames].sort((a, b) => {
+    const aPrio = priorityRegex.test(a) ? -1 : deprioritizeRegex.test(a) ? 1 : 0;
+    const bPrio = priorityRegex.test(b) ? -1 : deprioritizeRegex.test(b) ? 1 : 0;
+    return aPrio - bPrio;
+  });
+
+  const allTrades: ParsedGrowwTrade[] = [];
+  let detectedType: 'PL_REPORT' | 'ORDERS_LEDGER' | 'GENERIC_TRADES' = 'GENERIC_TRADES';
+
+  for (const sheetName of sortedSheetNames) {
+    const sheet = workbook.Sheets[sheetName];
+    if (!sheet) continue;
+
+    const rawRows: any[][] = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+    if (!rawRows || rawRows.length < 2) continue;
+
+    const parsed = parseWorksheetRows(rawRows);
+    if (parsed.trades.length > 0) {
+      allTrades.push(...parsed.trades);
+      detectedType = parsed.reportType;
+    }
+  }
+
+  if (allTrades.length > 0) {
     return {
-      trades: parsedTrades,
-      reportType: 'ORDERS_LEDGER',
+      trades: allTrades,
+      reportType: detectedType,
       errors
     };
   }
@@ -374,7 +421,7 @@ export async function parseGrowwFile(file: File): Promise<{
     trades: [],
     reportType: 'GENERIC_TRADES',
     errors: [
-      'Could not detect standard Groww P&L or Order History columns in this sheet. Please ensure you are uploading the official Groww P&L or All Transactions Excel/CSV export.'
+      `Could not detect stock trades across worksheets (${workbook.SheetNames.join(', ')}).\nPlease ensure you upload the official Groww Stocks P&L or All Transactions Excel (.xlsx) / CSV file.`
     ]
   };
 }
@@ -409,7 +456,7 @@ export function convertToTradeRecord(p: ParsedGrowwTrade, userId?: string): Omit
     exitDate: p.exitDate || undefined,
     entryPrice: p.entryPrice,
     exitPrice: p.exitPrice > 0 ? p.exitPrice : undefined,
-    stopLoss: Math.round(p.entryPrice * 0.95 * 100) / 100, // 5% trailing default
+    stopLoss: Math.round(p.entryPrice * 0.95 * 100) / 100,
     target: p.exitPrice > 0 ? p.exitPrice : Math.round(p.entryPrice * 1.10 * 100) / 100,
     quantity: p.quantity,
     capitalInvested: calcs.capitalInvested,
