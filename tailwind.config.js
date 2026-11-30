@@ -34,15 +34,12 @@ export default {
           700: '#4338CA',
           accent: '#8B5CF6',
         },
-        turbo: {
-          DEFAULT: '#00E5FF',     // Vivid Turbo Blue / Electric Cyan
-          electric: '#00B4D8',
-          deep: '#0077B6',
-          neon: '#38BDF8',
-          glow: 'rgba(0, 229, 255, 0.25)',
-          dark: '#0369A1',
-          bg: 'rgba(0, 229, 255, 0.08)'
-        }
+        turbo: '#00E5FF',
+        'turbo-neon': '#38BDF8',
+        'turbo-deep': '#00B4D8',
+        'turbo-dark': '#0077B6',
+        'turbo-glow': 'rgba(0, 229, 255, 0.25)',
+        'turbo-dim': 'rgba(0, 229, 255, 0.12)',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],

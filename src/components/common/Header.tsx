@@ -49,7 +49,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="border-b border-neutral-800 bg-black sticky top-0 z-50 font-mono w-full">
       {/* Top Telemetry & Brand Bar */}
-      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 flex items-center justify-between h-13 border-b border-neutral-900">
+      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 flex items-center justify-between min-h-[56px] py-2 border-b border-neutral-900 gap-2">
         {/* Brand Title */}
         <div
           className="cursor-pointer shrink-0"
@@ -65,11 +65,11 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Telemetry & Quick Action Controls */}
-        <div className="flex items-center space-x-2 sm:space-x-3 text-xs">
+        <div className="flex items-center space-x-2 text-xs shrink-0 flex-nowrap">
           {onOpenChart && (
             <button
               onClick={onOpenChart}
-              className="text-turbo hover:text-white border border-turbo/50 hover:border-turbo hover:bg-turbo/10 px-2 py-1 text-[11px] cursor-pointer flex items-center space-x-1 transition shadow-[0_0_8px_rgba(0,229,255,0.15)]"
+              className="text-turbo hover:text-white border border-turbo/50 hover:border-turbo hover:bg-turbo/10 px-2 py-1 text-[11px] cursor-pointer flex items-center space-x-1 transition shadow-[0_0_8px_rgba(0,229,255,0.15)] whitespace-nowrap shrink-0"
               title="Open Live Indian Equity Chart"
             >
               <span>[CHART]</span>
@@ -78,7 +78,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             onClick={onOpenSearch}
-            className="text-neutral-400 hover:text-white border border-neutral-800 hover:border-neutral-700 px-2 py-1 text-[11px] cursor-pointer"
+            className="text-neutral-300 hover:text-white border border-neutral-700 hover:border-turbo/50 px-2 py-1 text-[11px] cursor-pointer whitespace-nowrap shrink-0 transition"
             title="Search Everywhere (Ctrl+K)"
           >
             [SEARCH]
@@ -86,19 +86,19 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             onClick={onNewTrade}
-            className="px-2.5 py-1 bg-turbo text-black hover:bg-turbo-neon text-xs font-bold transition cursor-pointer shadow-[0_0_12px_rgba(0,229,255,0.35)]"
+            className="px-3 py-1.5 bg-turbo text-black hover:bg-turbo-neon text-xs font-bold transition cursor-pointer shadow-[0_0_12px_rgba(0,229,255,0.35)] whitespace-nowrap shrink-0"
           >
             + TRADE
           </button>
 
           <button
             onClick={onNewPlan}
-            className="px-2.5 py-1 bg-black text-turbo border border-turbo/60 hover:bg-turbo/10 text-xs transition cursor-pointer"
+            className="px-3 py-1.5 bg-black text-turbo border border-turbo/60 hover:bg-turbo/20 text-xs font-bold transition cursor-pointer whitespace-nowrap shrink-0"
           >
             + PLAN
           </button>
 
-          <div className="hidden lg:flex items-center space-x-2 text-[11px] text-neutral-400 border border-neutral-800 px-2.5 py-1">
+          <div className="hidden xl:flex items-center space-x-2 text-[11px] text-neutral-400 border border-neutral-800 px-2.5 py-1 whitespace-nowrap shrink-0">
             <span>NSE/BSE</span>
             <span className="text-neutral-700">/</span>
             <span>CAPITAL: <span className="text-neutral-200">{formatCompactINR(profile.totalCapital)}</span></span>
@@ -109,8 +109,8 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {userEmail && (
-            <div className="hidden sm:flex items-center space-x-1.5 border border-neutral-800 px-2 py-1 text-[11px] text-neutral-300 max-w-[180px] truncate" title={userEmail}>
-              <span className="w-1.5 h-1.5 bg-turbo rounded-full inline-block shadow-[0_0_6px_#00E5FF]" />
+            <div className="hidden md:flex items-center space-x-1.5 border border-neutral-800 px-2 py-1 text-[11px] text-neutral-300 max-w-[150px] truncate whitespace-nowrap shrink-0" title={userEmail}>
+              <span className="w-1.5 h-1.5 bg-turbo rounded-full inline-block shadow-[0_0_6px_#00E5FF] shrink-0" />
               <span className="truncate">{userEmail}</span>
             </div>
           )}
@@ -118,14 +118,14 @@ export const Header: React.FC<HeaderProps> = ({
           {onLogout && (
             <button
               onClick={onLogout}
-              className="border border-neutral-800 hover:border-neutral-500 px-2 py-1 text-[11px] text-neutral-400 hover:text-white cursor-pointer transition"
+              className="border border-neutral-800 hover:border-neutral-500 px-2 py-1 text-[11px] text-neutral-400 hover:text-white cursor-pointer transition whitespace-nowrap shrink-0"
               title="Sign out of current account"
             >
               [LOGOUT]
             </button>
           )}
 
-          <div className="border border-turbo/40 bg-turbo/5 px-2 py-1 text-[11px] text-turbo shadow-[0_0_6px_rgba(0,229,255,0.2)]">
+          <div className="border border-turbo/40 bg-turbo/5 px-2 py-1 text-[11px] text-turbo shadow-[0_0_6px_rgba(0,229,255,0.2)] whitespace-nowrap shrink-0">
             [ONLINE]
           </div>
         </div>

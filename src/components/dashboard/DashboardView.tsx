@@ -115,13 +115,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="flex items-center space-x-2">
           <button
             onClick={onNewTrade}
-            className="px-3 py-1.5 bg-white text-black hover:bg-neutral-200 text-xs font-bold transition cursor-pointer"
+            className="px-3 py-1.5 bg-turbo text-black hover:bg-turbo-neon text-xs font-bold transition cursor-pointer shadow-[0_0_12px_rgba(0,229,255,0.35)] whitespace-nowrap"
           >
             + RECORD TRADE
           </button>
           <button
             onClick={onNewPlan}
-            className="px-3 py-1.5 bg-black text-white border border-neutral-700 hover:bg-neutral-900 text-xs transition cursor-pointer"
+            className="px-3 py-1.5 bg-neutral-950 text-turbo border border-turbo/60 hover:bg-turbo/20 text-xs font-bold transition cursor-pointer whitespace-nowrap"
           >
             + PLAN SETUP
           </button>
@@ -182,10 +182,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <button
               key={item.id}
               onClick={() => setDateFilter(item.id as DateFilterType)}
-              className={`px-2.5 py-1 text-[11px] transition cursor-pointer ${
+              className={`px-2.5 py-1 text-[11px] transition cursor-pointer whitespace-nowrap ${
                 dateFilter === item.id
-                  ? 'bg-turbo text-black font-bold shadow-[0_0_8px_rgba(0,229,255,0.3)]'
-                  : 'text-neutral-400 hover:text-turbo border border-neutral-800 hover:border-turbo/40'
+                  ? 'bg-turbo text-black font-bold shadow-[0_0_10px_rgba(0,229,255,0.35)]'
+                  : 'bg-neutral-950 text-neutral-300 border border-neutral-800 hover:text-turbo hover:border-turbo/50 hover:bg-neutral-900'
               }`}
             >
               {item.label}

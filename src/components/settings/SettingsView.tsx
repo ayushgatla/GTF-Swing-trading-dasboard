@@ -196,7 +196,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="flex justify-end pt-2">
             <button
               type="submit"
-              className="px-4 py-2 bg-white text-black hover:bg-neutral-200 text-xs font-bold cursor-pointer transition"
+              className="px-4 py-2 bg-turbo text-black hover:bg-turbo-neon shadow-[0_0_12px_rgba(0,229,255,0.35)] text-xs font-bold cursor-pointer transition"
             >
               SAVE PARAMETERS
             </button>
@@ -238,7 +238,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
             <button
               onClick={handleExportJSON}
-              className="mt-4 px-3 py-1.5 bg-white text-black hover:bg-neutral-200 text-xs font-bold cursor-pointer transition text-center"
+              className="mt-4 px-3 py-1.5 bg-turbo text-black hover:bg-turbo-neon shadow-[0_0_12px_rgba(0,229,255,0.35)] text-xs font-bold cursor-pointer transition text-center"
             >
               DOWNLOAD BACKUP JSON
             </button>
@@ -251,7 +251,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 Restores complete state from a previously saved JSON backup.
               </p>
             </div>
-            <label className="mt-4 px-3 py-1.5 bg-black text-white border border-neutral-700 hover:bg-neutral-900 text-xs cursor-pointer transition text-center block">
+            <label className="mt-4 px-3 py-1.5 bg-neutral-900 text-turbo border border-turbo/60 hover:bg-turbo/20 text-xs font-bold cursor-pointer transition text-center block">
               SELECT JSON FILE
               <input type="file" accept=".json" onChange={handleImportJSON} className="hidden" />
             </label>

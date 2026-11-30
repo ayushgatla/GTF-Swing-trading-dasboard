@@ -39,13 +39,35 @@ body {
   color: #000000;
 }
 
+/* Turbo Blue Core Utilities */
+.bg-turbo {
+  background-color: #00E5FF !important;
+  color: #000000 !important;
+}
+
+.text-turbo {
+  color: #00E5FF !important;
+}
+
+.border-turbo {
+  border-color: #00E5FF !important;
+}
+
+.border-turbo-dim {
+  border-color: rgba(0, 229, 255, 0.4) !important;
+}
+
+.bg-turbo-dim {
+  background-color: rgba(0, 229, 255, 0.12) !important;
+}
+
 /* Turbo Blue glow utilities */
 .glow-turbo {
-  box-shadow: 0 0 15px rgba(0, 229, 255, 0.25);
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.35);
 }
 
 .glow-turbo-sm {
-  box-shadow: 0 0 8px rgba(0, 229, 255, 0.35);
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.45);
 }
 
 @keyframes scanline {

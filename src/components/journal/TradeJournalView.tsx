@@ -83,14 +83,14 @@ export const TradeJournalView: React.FC<TradeJournalViewProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => exportTradesToExcel(filteredTrades)}
-            className="px-3 py-1.5 bg-black text-white border border-neutral-700 hover:bg-neutral-900 text-xs transition cursor-pointer"
+            className="px-3 py-1.5 bg-neutral-950 text-neutral-300 border border-neutral-700 hover:text-turbo hover:border-turbo/50 hover:bg-neutral-900 text-xs transition cursor-pointer"
           >
             [EXCEL EXPORT]
           </button>
 
           <button
             onClick={() => exportTradesToCSV(filteredTrades)}
-            className="px-3 py-1.5 bg-black text-white border border-neutral-700 hover:bg-neutral-900 text-xs transition cursor-pointer"
+            className="px-3 py-1.5 bg-neutral-950 text-neutral-300 border border-neutral-700 hover:text-turbo hover:border-turbo/50 hover:bg-neutral-900 text-xs transition cursor-pointer"
           >
             [CSV EXPORT]
           </button>

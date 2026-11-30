@@ -65,7 +65,7 @@ export const MistakeTrackerView: React.FC<MistakeTrackerViewProps> = ({
 
         <button
           onClick={() => setIsModalOpen(true)}
-          className="px-3 py-1.5 bg-white text-black hover:bg-neutral-200 text-xs font-bold transition cursor-pointer"
+          className="px-3 py-1.5 bg-turbo text-black hover:bg-turbo-neon shadow-[0_0_12px_rgba(0,229,255,0.35)] text-xs font-bold transition cursor-pointer"
         >
           + ADD CUSTOM MISTAKE
         </button>

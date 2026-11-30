@@ -106,14 +106,14 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
 
           <button
             onClick={handleExportExcel}
-            className="px-3 py-1.5 bg-black text-white border border-neutral-700 hover:bg-neutral-900 text-xs transition cursor-pointer"
+            className="px-3 py-1.5 bg-neutral-950 text-neutral-300 border border-neutral-700 hover:text-turbo hover:border-turbo/50 hover:bg-neutral-900 text-xs transition cursor-pointer"
           >
             [EXPORT EXCEL]
           </button>
 
           <button
             onClick={handleExportCSV}
-            className="px-3 py-1.5 bg-black text-white border border-neutral-700 hover:bg-neutral-900 text-xs transition cursor-pointer"
+            className="px-3 py-1.5 bg-neutral-950 text-neutral-300 border border-neutral-700 hover:text-turbo hover:border-turbo/50 hover:bg-neutral-900 text-xs transition cursor-pointer"
           >
             [CSV]
           </button>

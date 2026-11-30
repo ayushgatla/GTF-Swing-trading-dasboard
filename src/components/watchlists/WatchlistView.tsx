@@ -114,7 +114,7 @@ export const WatchlistView: React.FC<WatchlistViewProps> = ({
         <div className="flex items-center space-x-2">
           <button
             onClick={() => setIsNewWlModalOpen(true)}
-            className="px-3 py-1.5 bg-black text-white border border-neutral-700 hover:bg-neutral-900 text-xs transition cursor-pointer"
+            className="px-3 py-1.5 bg-neutral-950 text-neutral-300 border border-neutral-700 hover:text-turbo hover:border-turbo/50 hover:bg-neutral-900 text-xs transition cursor-pointer"
           >
             + NEW WATCHLIST
           </button>
