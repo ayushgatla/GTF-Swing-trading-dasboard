@@ -70,7 +70,7 @@ export const dataService = {
             id: data.id,
             email: data.email || user.email,
             displayName: data.display_name || 'Trader',
-            totalCapital: Number(data.total_capital) || 1000000,
+            totalCapital: data.total_capital !== null && data.total_capital !== undefined ? Number(data.total_capital) : 0,
             defaultRiskPercentage: Number(data.default_risk_percentage) || 1.5,
             brokerageType: data.brokerage_type || 'FIXED',
             brokerageValue: Number(data.brokerage_value) || 20

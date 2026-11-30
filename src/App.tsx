@@ -16,6 +16,7 @@ import { SettingsView } from './components/settings/SettingsView';
 import { TradeFormModal } from './components/journal/TradeFormModal';
 import { PlannedTradeModal } from './components/planner/PlannedTradeModal';
 import { LiveChartModal } from './components/common/LiveChartModal';
+import { GrowwImportModal } from './components/journal/GrowwImportModal';
 import { AuthView } from './components/auth/AuthView';
 
 import {
@@ -39,6 +40,7 @@ export function App() {
   // Quick Action Modals
   const [isQuickTradeOpen, setIsQuickTradeOpen] = useState(false);
   const [isQuickPlanOpen, setIsQuickPlanOpen] = useState(false);
+  const [isGrowwImportOpen, setIsGrowwImportOpen] = useState(false);
   const [liveChartSymbol, setLiveChartSymbol] = useState<string | null>(null);
 
   // Jump navigation targets
@@ -49,8 +51,8 @@ export function App() {
   // Data State
   const [profile, setProfile] = useState<Profile>({
     id: 'user_1',
-    displayName: 'Indian Equity Swing Trader',
-    totalCapital: 1000000,
+    displayName: 'Trader',
+    totalCapital: 0,
     defaultRiskPercentage: 1.5,
     brokerageType: 'FIXED',
     brokerageValue: 20
@@ -324,6 +326,7 @@ export function App() {
             onNewTrade={() => setIsQuickTradeOpen(true)}
             onNewPlan={() => setIsQuickPlanOpen(true)}
             onOpenChart={(sym) => setLiveChartSymbol(sym)}
+            onOpenGrowwImport={() => setIsGrowwImportOpen(true)}
           />
         )}
 
@@ -336,6 +339,7 @@ export function App() {
             onDeleteTrade={handleDeleteTrade}
             initialSelectedTradeId={targetTradeId}
             onOpenChart={(sym) => setLiveChartSymbol(sym)}
+            onOpenGrowwImport={() => setIsGrowwImportOpen(true)}
           />
         )}
 
@@ -422,6 +426,7 @@ export function App() {
             profile={profile}
             onUpdateProfile={handleUpdateProfile}
             onRefreshData={loadAllData}
+            onOpenGrowwImport={() => setIsGrowwImportOpen(true)}
           />
         )}
       </main>
@@ -442,6 +447,14 @@ export function App() {
         watchlists={watchlists}
         setups={setups}
         mistakes={mistakes}
+      />
+
+      {/* Groww Transaction Report Importer Modal */}
+      <GrowwImportModal
+        isOpen={isGrowwImportOpen}
+        onClose={() => setIsGrowwImportOpen(false)}
+        existingTrades={trades}
+        onImportComplete={loadAllData}
       />
 
       {/* Global Quick Action: Record Trade */}

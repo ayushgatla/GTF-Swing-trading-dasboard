@@ -223,7 +223,7 @@ export function calculatePositionSize(params: {
 /**
  * Computes Dashboard & Analytical aggregate statistics from real trade records.
  */
-export function computeDashboardMetrics(trades: Trade[], startingCapital = 1000000): DashboardMetrics {
+export function computeDashboardMetrics(trades: Trade[], startingCapital = 0): DashboardMetrics {
   const closedTrades = trades
     .filter((t) => t.status === 'CLOSED')
     .sort((a, b) => new Date(a.exitDate || a.entryDate).getTime() - new Date(b.exitDate || b.entryDate).getTime());
@@ -281,30 +281,37 @@ export function computeDashboardMetrics(trades: Trade[], startingCapital = 10000
   let maxDrawdown = 0;
   let maxDrawdownPercentage = 0;
 
-  const equityCurve: { date: string; equity: number; netPl: number; tradeSymbol: string }[] = [
-    { date: 'Initial', equity: startingCapital, netPl: 0, tradeSymbol: 'Starting Capital' }
-  ];
+  const equityCurve: { date: string; equity: number; netPl: number; tradeSymbol: string }[] = [];
 
-  closedTrades.forEach((trade) => {
-    runningEquity += trade.netPl;
-    if (runningEquity > peakEquity) {
-      peakEquity = runningEquity;
-    }
-    const currentDrawdown = peakEquity - runningEquity;
-    const currentDrawdownPct = peakEquity > 0 ? (currentDrawdown / peakEquity) * 100 : 0;
-
-    if (currentDrawdown > maxDrawdown) {
-      maxDrawdown = currentDrawdown;
-      maxDrawdownPercentage = Math.round(currentDrawdownPct * 100) / 100;
-    }
-
+  if (closedTrades.length > 0) {
     equityCurve.push({
-      date: trade.exitDate || trade.entryDate,
-      equity: Math.round(runningEquity * 100) / 100,
-      netPl: trade.netPl,
-      tradeSymbol: trade.symbol
+      date: 'Initial',
+      equity: startingCapital,
+      netPl: 0,
+      tradeSymbol: 'Starting Capital'
     });
-  });
+
+    closedTrades.forEach((trade) => {
+      runningEquity += trade.netPl;
+      if (runningEquity > peakEquity) {
+        peakEquity = runningEquity;
+      }
+      const currentDrawdown = peakEquity - runningEquity;
+      const currentDrawdownPct = peakEquity > 0 ? (currentDrawdown / peakEquity) * 100 : 0;
+
+      if (currentDrawdown > maxDrawdown) {
+        maxDrawdown = currentDrawdown;
+        maxDrawdownPercentage = Math.round(currentDrawdownPct * 100) / 100;
+      }
+
+      equityCurve.push({
+        date: trade.exitDate || trade.entryDate,
+        equity: Math.round(runningEquity * 100) / 100,
+        netPl: trade.netPl,
+        tradeSymbol: trade.symbol
+      });
+    });
+  }
 
   // Monthly Returns
   const monthlyMap = new Map<string, { netPl: number; tradesCount: number; wins: number }>();

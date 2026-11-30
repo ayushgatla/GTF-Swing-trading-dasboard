@@ -4,7 +4,7 @@ export const INITIAL_PROFILE: Profile = {
   id: '',
   displayName: 'Trader',
   email: '',
-  totalCapital: 1000000, // ₹10,00,000 default
+  totalCapital: 0,
   defaultRiskPercentage: 1.5,
   brokerageType: 'FIXED',
   brokerageValue: 20

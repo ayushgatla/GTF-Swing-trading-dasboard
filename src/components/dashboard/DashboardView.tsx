@@ -27,6 +27,7 @@ interface DashboardViewProps {
   onNewTrade: () => void;
   onNewPlan: () => void;
   onOpenChart?: (symbol: string) => void;
+  onOpenGrowwImport?: () => void;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
@@ -37,7 +38,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onSelectTrade,
   onNewTrade,
   onNewPlan,
-  onOpenChart
+  onOpenChart,
+  onOpenGrowwImport
 }) => {
   const [dateFilter, setDateFilter] = useState<DateFilterType>('all');
   const [customStart, setCustomStart] = useState('');
@@ -112,7 +114,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             Indian Equity Swing Trading Performance &amp; Real-Time Telemetry
           </p>
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center space-x-2 flex-wrap gap-y-2">
+          {onOpenGrowwImport && (
+            <button
+              onClick={onOpenGrowwImport}
+              className="px-3 py-1.5 bg-neutral-950 text-turbo border border-turbo/60 hover:bg-turbo/20 text-xs font-bold transition cursor-pointer whitespace-nowrap shadow-[0_0_8px_rgba(0,229,255,0.2)]"
+              title="Import Groww Stocks P&L or Order History Report"
+            >
+              [IMPORT GROWW]
+            </button>
+          )}
           <button
             onClick={onNewTrade}
             className="px-3 py-1.5 bg-turbo text-black hover:bg-turbo-neon text-xs font-bold transition cursor-pointer shadow-[0_0_12px_rgba(0,229,255,0.35)] whitespace-nowrap"
@@ -260,50 +271,67 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <p className="text-[10px] text-neutral-500">Cumulative portfolio growth from executed swing trades</p>
             </div>
             <span className="text-[11px] text-neutral-400 border border-neutral-800 px-2 py-0.5">
-              CURRENT: {formatINR(accountCapital + metrics.netPl)}
+              CURRENT: {metrics.totalTrades > 0 ? formatINR(accountCapital + metrics.netPl) : '₹0.00'}
             </span>
           </div>
 
           <div className="h-56 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={metrics.equityCurve} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="equityGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#00E5FF" stopOpacity={0.35} />
-                    <stop offset="50%" stopColor="#00B4D8" stopOpacity={0.12} />
-                    <stop offset="95%" stopColor="#0077B6" stopOpacity={0.0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid stroke="#1a2230" strokeDasharray="2 2" />
-                <XAxis dataKey="date" stroke="#556677" fontSize={10} tickLine={false} />
-                <YAxis
-                  stroke="#556677"
-                  fontSize={10}
-                  tickLine={false}
-                  tickFormatter={(val) => formatCompactINR(val)}
-                />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#000000',
-                    borderColor: '#00E5FF',
-                    borderRadius: '0px',
-                    fontSize: '11px',
-                    color: '#00E5FF',
-                    fontFamily: 'monospace',
-                    boxShadow: '0 0 10px rgba(0,229,255,0.2)'
-                  }}
-                  formatter={(val: any) => [formatINR(Number(val)), 'Account Equity']}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="equity"
-                  stroke="#00E5FF"
-                  strokeWidth={2.5}
-                  fillOpacity={1}
-                  fill="url(#equityGrad)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+            {metrics.equityCurve.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={metrics.equityCurve} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="equityGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#00E5FF" stopOpacity={0.35} />
+                      <stop offset="50%" stopColor="#00B4D8" stopOpacity={0.12} />
+                      <stop offset="95%" stopColor="#0077B6" stopOpacity={0.0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid stroke="#1a2230" strokeDasharray="2 2" />
+                  <XAxis dataKey="date" stroke="#556677" fontSize={10} tickLine={false} />
+                  <YAxis
+                    stroke="#556677"
+                    fontSize={10}
+                    tickLine={false}
+                    tickFormatter={(val) => formatCompactINR(val)}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#000000',
+                      borderColor: '#00E5FF',
+                      borderRadius: '0px',
+                      fontSize: '11px',
+                      color: '#00E5FF',
+                      fontFamily: 'monospace',
+                      boxShadow: '0 0 10px rgba(0,229,255,0.2)'
+                    }}
+                    formatter={(val: any) => [formatINR(Number(val)), 'Account Equity']}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="equity"
+                    stroke="#00E5FF"
+                    strokeWidth={2.5}
+                    fillOpacity={1}
+                    fill="url(#equityGrad)"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full w-full flex flex-col items-center justify-center text-center p-4">
+                <span className="text-xs text-neutral-500 uppercase tracking-wider font-mono">No closed trades logged</span>
+                <p className="text-[10px] text-neutral-600 mt-1 max-w-sm">
+                  Record executed swing trades or import your Groww transaction report to plot your cumulative equity curve.
+                </p>
+                {onOpenGrowwImport && (
+                  <button
+                    onClick={onOpenGrowwImport}
+                    className="mt-3 px-3 py-1 bg-neutral-950 text-turbo border border-turbo/60 hover:bg-turbo/20 text-[11px] font-bold transition cursor-pointer"
+                  >
+                    [IMPORT GROWW REPORT]
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
 

@@ -13,6 +13,7 @@ interface TradeJournalViewProps {
   onDeleteTrade: (id: string) => Promise<void>;
   initialSelectedTradeId?: string | null;
   onOpenChart?: (symbol: string) => void;
+  onOpenGrowwImport?: () => void;
 }
 
 export const TradeJournalView: React.FC<TradeJournalViewProps> = ({
@@ -22,7 +23,8 @@ export const TradeJournalView: React.FC<TradeJournalViewProps> = ({
   onSaveTrade,
   onDeleteTrade,
   initialSelectedTradeId,
-  onOpenChart
+  onOpenChart,
+  onOpenGrowwImport
 }) => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'OPEN' | 'CLOSED' | 'PLANNED'>('ALL');
@@ -81,6 +83,16 @@ export const TradeJournalView: React.FC<TradeJournalViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {onOpenGrowwImport && (
+            <button
+              onClick={onOpenGrowwImport}
+              className="px-3 py-1.5 bg-neutral-950 text-turbo border border-turbo/60 hover:bg-turbo/20 text-xs font-bold transition cursor-pointer shadow-[0_0_10px_rgba(0,229,255,0.2)]"
+              title="Import Groww Stocks P&L or Order History Report"
+            >
+              [IMPORT GROWW REPORT]
+            </button>
+          )}
+
           <button
             onClick={() => exportTradesToExcel(filteredTrades)}
             className="px-3 py-1.5 bg-neutral-950 text-neutral-300 border border-neutral-700 hover:text-turbo hover:border-turbo/50 hover:bg-neutral-900 text-xs transition cursor-pointer"
@@ -175,8 +187,18 @@ export const TradeJournalView: React.FC<TradeJournalViewProps> = ({
           <div className="py-16 text-center text-xs text-neutral-500 font-mono">
             <p className="font-bold text-neutral-400">// NO TRADES IN JOURNAL</p>
             <p className="text-[11px] text-neutral-600 mt-1">
-              Click &quot;+ LOG NEW TRADE&quot; to log your first Indian equity swing position.
+              Click &quot;+ RECORD TRADE&quot; or upload your Groww transaction report to sync your trade records.
             </p>
+            {onOpenGrowwImport && (
+              <div className="mt-4">
+                <button
+                  onClick={onOpenGrowwImport}
+                  className="px-4 py-2 bg-turbo text-black hover:bg-turbo-neon font-bold text-xs transition cursor-pointer shadow-[0_0_12px_rgba(0,229,255,0.3)]"
+                >
+                  [UPLOAD GROWW TRANSACTION REPORT]
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <div className="overflow-x-auto">

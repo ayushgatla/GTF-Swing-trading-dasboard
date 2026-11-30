@@ -57,7 +57,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthSuccess }) => {
             id: data.user.id,
             email: data.user.email,
             display_name: displayName.trim() || 'Trader',
-            total_capital: 1000000,
+            total_capital: 0,
             default_risk_percentage: 1.5,
             brokerage_type: 'FIXED',
             brokerage_value: 20

@@ -101,7 +101,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="hidden xl:flex items-center space-x-2 text-[11px] text-neutral-400 border border-neutral-800 px-2.5 py-1 whitespace-nowrap shrink-0">
             <span>NSE/BSE</span>
             <span className="text-neutral-700">/</span>
-            <span>CAPITAL: <span className="text-neutral-200">{formatCompactINR(profile.totalCapital)}</span></span>
+            <span>CAPITAL: <span className="text-neutral-200">{profile.totalCapital > 0 ? formatCompactINR(profile.totalCapital) : '₹0.00'}</span></span>
             <span className="text-neutral-700">/</span>
             <span className={isSupabaseActive ? 'text-turbo' : 'text-neutral-300'}>
               {isSupabaseActive ? 'SUPABASE SYNC' : 'LOCAL STORE'}

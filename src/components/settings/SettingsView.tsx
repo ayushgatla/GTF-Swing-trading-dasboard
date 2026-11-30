@@ -8,12 +8,14 @@ interface SettingsViewProps {
   profile: Profile;
   onUpdateProfile: (updated: Partial<Profile>) => Promise<Profile>;
   onRefreshData: () => Promise<void>;
+  onOpenGrowwImport?: () => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
   profile,
   onUpdateProfile,
-  onRefreshData
+  onRefreshData,
+  onOpenGrowwImport
 }) => {
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [totalCapital, setTotalCapital] = useState(profile.totalCapital);
@@ -228,7 +230,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+          <div className="p-4 border border-neutral-800 bg-neutral-950 flex flex-col justify-between">
+            <div>
+              <span className="font-bold text-white text-xs block mb-1">IMPORT GROWW REPORT</span>
+              <p className="text-[11px] text-neutral-500">
+                Upload Groww P&amp;L (.xlsx) or Order History (.csv) to update your trade records.
+              </p>
+            </div>
+            {onOpenGrowwImport && (
+              <button
+                type="button"
+                onClick={onOpenGrowwImport}
+                className="mt-4 px-3 py-1.5 bg-turbo text-black hover:bg-turbo-neon shadow-[0_0_12px_rgba(0,229,255,0.35)] text-xs font-bold cursor-pointer transition text-center"
+              >
+                UPLOAD GROWW FILE
+              </button>
+            )}
+          </div>
+
           <div className="p-4 border border-neutral-800 bg-neutral-950 flex flex-col justify-between">
             <div>
               <span className="font-bold text-white text-xs block mb-1">EXPORT FULL BACKUP (JSON)</span>
@@ -238,7 +258,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
             <button
               onClick={handleExportJSON}
-              className="mt-4 px-3 py-1.5 bg-turbo text-black hover:bg-turbo-neon shadow-[0_0_12px_rgba(0,229,255,0.35)] text-xs font-bold cursor-pointer transition text-center"
+              className="mt-4 px-3 py-1.5 bg-neutral-900 text-white border border-neutral-700 hover:border-neutral-500 text-xs font-bold cursor-pointer transition text-center"
             >
               DOWNLOAD BACKUP JSON
             </button>

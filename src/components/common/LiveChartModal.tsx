@@ -1,22 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, ExternalLink, Search, Maximize2, Minimize2 } from 'lucide-react';
+import { X, ExternalLink, Search, Maximize2, Minimize2, AlertCircle } from 'lucide-react';
 
 interface LiveChartModalProps {
   isOpen: boolean;
   onClose: () => void;
-  symbol: string; // e.g. "RELIANCE" or "TCS" or "NSE:RELIANCE"
+  symbol: string; // e.g. "RELIANCE" or "TCS" or "BSE:RELIANCE"
 }
 
 const POPULAR_SYMBOLS = [
-  'NIFTY',
-  'BANKNIFTY',
   'RELIANCE',
   'TCS',
   'HDFCBANK',
   'INFY',
   'ICICIBANK',
   'SBIN',
-  'TATAMOTORS',
+  'BHARTIARTL',
+  'ITC',
+  'LT',
   'BAJFINANCE'
 ];
 
@@ -27,22 +27,28 @@ export const LiveChartModal: React.FC<LiveChartModalProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeSymbol, setActiveSymbol] = useState(initialSymbol || 'RELIANCE');
+  const [exchange, setExchange] = useState<'BSE' | 'NSE'>('BSE');
   const [searchInput, setSearchInput] = useState('');
   const [isFullScreen, setIsFullScreen] = useState(false);
 
   // Sync initial symbol when modal opens
   useEffect(() => {
     if (initialSymbol) {
-      setActiveSymbol(initialSymbol);
+      // Strip any existing prefix to get raw ticker
+      const clean = initialSymbol.includes(':') ? initialSymbol.split(':')[1] : initialSymbol;
+      setActiveSymbol(clean || 'RELIANCE');
     }
   }, [initialSymbol, isOpen]);
 
-  // Clean symbol for NSE formatting
-  const formattedSymbol = activeSymbol
+  // Clean raw ticker for Indian equities
+  const rawTicker = activeSymbol
     ? activeSymbol.toUpperCase().includes(':')
-      ? activeSymbol.toUpperCase()
-      : `NSE:${activeSymbol.toUpperCase().replace(/[^A-Z0-9_]/g, '')}`
-    : 'NSE:RELIANCE';
+      ? activeSymbol.toUpperCase().split(':')[1].replace(/[^A-Z0-9_]/g, '')
+      : activeSymbol.toUpperCase().replace(/[^A-Z0-9_]/g, '')
+    : 'RELIANCE';
+
+  // Format symbol for TradingView embed (BSE is supported on free widgets without blocking notifications)
+  const formattedSymbol = `${exchange}:${rawTicker || 'RELIANCE'}`;
 
   useEffect(() => {
     if (!isOpen || !containerRef.current) return;
@@ -69,6 +75,7 @@ export const LiveChartModal: React.FC<LiveChartModalProps> = ({
       style: '1',
       locale: 'en',
       enable_publishing: false,
+      allow_symbol_change: true,
       backgroundColor: 'rgba(0, 0, 0, 1)',
       gridColor: 'rgba(26, 26, 26, 1)',
       hide_top_toolbar: false,
@@ -91,7 +98,8 @@ export const LiveChartModal: React.FC<LiveChartModalProps> = ({
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!searchInput.trim()) return;
-    setActiveSymbol(searchInput.trim().toUpperCase());
+    const clean = searchInput.trim().toUpperCase().replace(/[^A-Z0-9_]/g, '');
+    setActiveSymbol(clean);
     setSearchInput('');
   };
 
@@ -111,6 +119,34 @@ export const LiveChartModal: React.FC<LiveChartModalProps> = ({
             <span className="text-xs uppercase tracking-wider text-turbo font-bold">
               // LIVE CHART
             </span>
+
+            {/* Exchange Toggle */}
+            <div className="flex items-center border border-neutral-800 p-0.5 bg-neutral-950">
+              <button
+                type="button"
+                onClick={() => setExchange('BSE')}
+                className={`px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
+                  exchange === 'BSE'
+                    ? 'bg-turbo text-black shadow-[0_0_8px_rgba(0,229,255,0.3)]'
+                    : 'text-neutral-400 hover:text-white'
+                }`}
+                title="BSE (Live feed enabled for embedded widget without popup)"
+              >
+                BSE
+              </button>
+              <button
+                type="button"
+                onClick={() => setExchange('NSE')}
+                className={`px-2 py-0.5 text-[10px] font-bold transition cursor-pointer ${
+                  exchange === 'NSE'
+                    ? 'bg-turbo text-black shadow-[0_0_8px_rgba(0,229,255,0.3)]'
+                    : 'text-neutral-400 hover:text-white'
+                }`}
+                title="NSE (Official exchange data - may show TradingView widget restriction popup)"
+              >
+                NSE
+              </button>
+            </div>
 
             <span className="text-sm font-bold text-turbo bg-black border border-turbo/60 px-2.5 py-0.5 shadow-[0_0_8px_rgba(0,229,255,0.25)]">
               {formattedSymbol}
@@ -169,7 +205,7 @@ export const LiveChartModal: React.FC<LiveChartModalProps> = ({
         <div className="px-4 py-1.5 border-b border-neutral-900 bg-neutral-950/60 flex items-center space-x-1.5 overflow-x-auto text-[11px] shrink-0">
           <span className="text-neutral-600 uppercase text-[10px] mr-1 shrink-0">FAVORITES:</span>
           {POPULAR_SYMBOLS.map((sym) => {
-            const isCurrent = formattedSymbol === `NSE:${sym}`;
+            const isCurrent = rawTicker === sym;
             return (
               <button
                 key={sym}
@@ -186,6 +222,16 @@ export const LiveChartModal: React.FC<LiveChartModalProps> = ({
           })}
         </div>
 
+        {/* Notice for NSE if selected */}
+        {exchange === 'NSE' && (
+          <div className="px-4 py-1.5 bg-yellow-950/30 border-b border-yellow-800/40 text-[11px] text-yellow-400/90 flex items-center gap-2">
+            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              Note: NSE data distribution policies restrict external embedded iframes. Switch to <b>BSE</b> for uninterrupted live charts or use <b>[POP-OUT]</b> to view on TradingView.
+            </span>
+          </div>
+        )}
+
         {/* Chart Viewport */}
         <div className="flex-1 w-full h-full min-h-0 bg-black relative">
           <div ref={containerRef} className="tradingview-widget-container h-full w-full" />
@@ -199,7 +245,7 @@ export const LiveChartModal: React.FC<LiveChartModalProps> = ({
             <span className="hidden sm:inline">Daily / Weekly / Monthly Candlestick Feed</span>
           </div>
           <span className="text-neutral-500 text-[10px]">
-            [FEED: TRADINGVIEW REALTIME NSE]
+            [FEED: TRADINGVIEW REALTIME {exchange}]
           </span>
         </div>
       </div>
