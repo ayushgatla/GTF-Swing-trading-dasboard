@@ -99,6 +99,12 @@ export function App() {
         setSession(initialSession);
         setAuthChecked(true);
         if (initialSession) {
+          if (
+            window.location.search.includes('code=') ||
+            window.location.hash.includes('access_token=')
+          ) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
           loadAllData();
         } else {
           setIsLoading(false);
@@ -108,6 +114,12 @@ export function App() {
       const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, currentSession) => {
         setSession(currentSession);
         if (currentSession) {
+          if (
+            window.location.search.includes('code=') ||
+            window.location.hash.includes('access_token=')
+          ) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
           loadAllData();
         } else {
           setTrades([]);

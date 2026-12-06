@@ -76,6 +76,38 @@ export const dataService = {
             brokerageValue: Number(data.brokerage_value) || 20
           };
         }
+
+        // Auto-create blank profile for OAuth (e.g. Google) or newly confirmed email users
+        if (!data && !error) {
+          const metaName =
+            user.user_metadata?.full_name ||
+            user.user_metadata?.name ||
+            user.user_metadata?.display_name ||
+            user.email?.split('@')[0] ||
+            'Trader';
+
+          const newProfile: Profile = {
+            id: user.id,
+            email: user.email,
+            displayName: metaName,
+            totalCapital: 0,
+            defaultRiskPercentage: 1.5,
+            brokerageType: 'FIXED',
+            brokerageValue: 20
+          };
+
+          await supabase.from('profiles').upsert({
+            id: user.id,
+            email: user.email,
+            display_name: newProfile.displayName,
+            total_capital: newProfile.totalCapital,
+            default_risk_percentage: newProfile.defaultRiskPercentage,
+            brokerage_type: newProfile.brokerageType,
+            brokerage_value: newProfile.brokerageValue
+          });
+
+          return newProfile;
+        }
       }
     }
     return getLocal<Profile>(STORAGE_KEYS.PROFILE, INITIAL_PROFILE);

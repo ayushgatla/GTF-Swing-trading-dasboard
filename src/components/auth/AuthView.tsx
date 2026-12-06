@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 
 interface AuthViewProps {
@@ -11,8 +11,53 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthSuccess }) => {
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const searchParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const authError =
+      searchParams.get('error_description') ||
+      hashParams.get('error_description') ||
+      searchParams.get('error') ||
+      hashParams.get('error');
+    return authError ? decodeURIComponent(authError.replace(/\+/g, ' ')) : null;
+  });
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
+
+  // Clean auth error query/hash parameters from the URL bar once captured
+  useEffect(() => {
+    if (errorMessage && (window.location.search.includes('error') || window.location.hash.includes('error'))) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, [errorMessage]);
+
+  const handleGoogleSignIn = async () => {
+    if (!supabase) {
+      setErrorMessage('Supabase is not configured. Check environment credentials.');
+      return;
+    }
+
+    setGoogleLoading(true);
+    setErrorMessage(null);
+    setInfoMessage(null);
+
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin
+        }
+      });
+
+      if (error) {
+        throw error;
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || 'Google sign-in failed. Verify Google OAuth is enabled in Supabase.');
+      setGoogleLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,6 +86,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthSuccess }) => {
           email: email.trim(),
           password: password.trim(),
           options: {
+            emailRedirectTo: window.location.origin,
             data: {
               display_name: displayName.trim() || 'Trader'
             }
@@ -202,7 +248,7 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthSuccess }) => {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || googleLoading}
             className="w-full py-2.5 bg-turbo text-black hover:bg-turbo-neon font-bold uppercase tracking-wider text-xs transition cursor-pointer mt-2 disabled:opacity-50 shadow-[0_0_15px_rgba(0,229,255,0.35)]"
           >
             {loading
@@ -212,6 +258,41 @@ export const AuthView: React.FC<AuthViewProps> = ({ onAuthSuccess }) => {
               : 'REGISTER NEW USER'}
           </button>
         </form>
+
+        {/* OAuth Divider */}
+        <div className="my-5 flex items-center">
+          <div className="flex-1 border-t border-neutral-900" />
+          <span className="px-3 text-[10px] text-neutral-600 uppercase tracking-widest">OR</span>
+          <div className="flex-1 border-t border-neutral-900" />
+        </div>
+
+        {/* Google OAuth Button */}
+        <button
+          type="button"
+          onClick={handleGoogleSignIn}
+          disabled={loading || googleLoading}
+          className="w-full py-2.5 bg-neutral-950 text-white border border-neutral-800 hover:border-turbo hover:text-turbo font-bold uppercase tracking-wider text-xs transition cursor-pointer disabled:opacity-50 flex items-center justify-center space-x-2.5"
+        >
+          <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="#EA4335"
+              d="M12 5.04c1.94 0 3.51.68 4.75 1.81l3.48-3.48C18.08 1.49 15.27.36 12 .36 7.36.36 3.36 3.01 1.41 6.89l4.06 3.15C6.43 7.12 8.99 5.04 12 5.04z"
+            />
+            <path
+              fill="#4285F4"
+              d="M23.49 12.27c0-.79-.07-1.55-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.73 2.9c2.18-2.01 3.69-4.97 3.69-8.72z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M5.47 14.04c-.24-.71-.38-1.47-.38-2.25s.14-1.54.38-2.25L1.41 6.39C.51 8.18 0 10.2 0 12.29s.51 4.11 1.41 5.9l4.06-4.15z"
+            />
+            <path
+              fill="#34A853"
+              d="M12 23.64c3.24 0 5.95-1.07 7.93-2.9l-3.73-2.9c-1.07.72-2.45 1.15-4.2 1.15-3.01 0-5.57-2.08-6.53-4.95l-4.06 3.15C3.36 21.01 7.36 23.64 12 23.64z"
+            />
+          </svg>
+          <span>{googleLoading ? '[REDIRECTING TO GOOGLE...]' : 'CONTINUE WITH GOOGLE'}</span>
+        </button>
 
         {/* Footer info */}
         <div className="mt-6 pt-4 border-t border-neutral-900 text-[10px] text-neutral-600 flex items-center justify-between">
